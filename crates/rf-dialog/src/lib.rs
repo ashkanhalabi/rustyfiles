@@ -1044,7 +1044,7 @@ mod com {
         /// Issue 977: the shell's own processes are left to Windows' dialog, whatever the case of the name; other apps are not.
         #[test]
         fn the_shell_gets_windows_own_class() {
-            for exe in ["explorer.exe", "EXPLORER.EXE", "sihost.exe", "StartMenuExperienceHost.exe", "SearchHost.exe"] {
+            for exe in ["explorer.exe", "EXPLORER.EXE", "sihost.exe", "StartMenuExperienceHost.exe", "SearchHost.exe", "ShellAppRuntime.exe", "Widgets.exe", "ctfmon.exe", "consent.exe", "LogonUI.exe"] {
                 assert!(is_shell(exe), "{exe}");
             }
             for exe in ["notepad.exe", "chrome.exe", "WhatsApp.Root.exe", "rustyfiles.exe", "explorer.exe.bak", ""] {
@@ -1323,7 +1323,7 @@ mod com {
     /// dialog registered, explorer.exe and sihost.exe crashed again and again on one PC from 1.0.7 on, which took down the Start menu, the
     /// taskbar and packaged apps; with only the dialog turned off they ran normally (issue 977). The shell has no Open / Save dialog a
     /// user would want rustyfiles in, so it is never wrapped there.
-    const SHELL: [&str; 12] = [
+    const SHELL: [&str; 20] = [
         "explorer.exe",
         "sihost.exe",
         "ShellExperienceHost.exe",
@@ -1336,6 +1336,19 @@ mod com {
         "RuntimeBroker.exe",
         "LockApp.exe",
         "taskhostw.exe",
+        // The rest of the shell's own hosts: ShellAppRuntime.exe is the metro host packaged-app
+        // activation needs (issue 771), Widgets/WidgetService draw the widgets board, ctfmon
+        // serves text input to Start and Search, and the logon/consent brokers must never run
+        // third-party dialog code. None of them shows an Open / Save dialog a user would want
+        // rustyfiles in, so they get Windows' class like the rest of the shell.
+        "ShellAppRuntime.exe",
+        "Widgets.exe",
+        "WidgetService.exe",
+        "ctfmon.exe",
+        "CredentialUIBroker.exe",
+        "consent.exe",
+        "LogonUI.exe",
+        "UserOOBEBroker.exe",
     ];
 
     fn is_shell(exe: &str) -> bool {
